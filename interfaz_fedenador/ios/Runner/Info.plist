@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Interfaz Fedenador</string>
+	<string>FEDENADOR</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -66,5 +66,18 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>tel</string>
+		<string>mailto</string>
+		<string>https</string>
+		<string>http</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>FEDENADOR necesita acceso a la cámara para que puedas tomar fotos y subirlas en la aplicación.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>FEDENADOR necesita acceso a tus fotos para que puedas seleccionar imágenes y archivos y subirlos en la aplicación.</string>
 </dict>
 </plist>

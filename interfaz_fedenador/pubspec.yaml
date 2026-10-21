@@ -31,7 +31,8 @@ flutter:
 # ← ESTO VA AL FINAL, PEGADO ABAJO DE TODO
 flutter_launcher_icons:
   android: true
-  ios: false
+  ios: true
+  remove_alpha_ios: true
   image_path: "assets/icono.png"
   adaptive_icon_background: "#B8860B"
   adaptive_icon_foreground: "assets/icono.png"
