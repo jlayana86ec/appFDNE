@@ -1,4 +1,4 @@
-package com.example.interfaz_fedenador
+package ec.org.fedenador.app
 
 import io.flutter.embedding.android.FlutterActivity
 
