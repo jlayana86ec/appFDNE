@@ -3,6 +3,7 @@ import java.io.FileInputStream
  
 plugins {
     id("com.android.application")
+    id("kotlin-android")
     // Apply the Flutter Gradle Plugin after the Android Gradle Plugin.
     id("dev.flutter.flutter-gradle-plugin")
 }
