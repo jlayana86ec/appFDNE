@@ -1,7 +1,7 @@
 name: fedenador
 description: Aplicación oficial de FEDENADOR
 publish_to: 'none'
-version: 1.0.0+2
+version: 1.0.0+3
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -16,6 +16,7 @@ dependencies:
   internet_connection_checker_plus: ^3.0.0
   url_launcher: ^6.2.4
   cupertino_icons: ^1.0.6
+  http: ^1.7.0
 
 dev_dependencies:
   flutter_test:
@@ -34,5 +35,6 @@ flutter_launcher_icons:
   ios: true
   remove_alpha_ios: true
   image_path: "assets/icono.png"
-  adaptive_icon_background: "#B8860B"
+  adaptive_icon_background: "#FFFFFF"
   adaptive_icon_foreground: "assets/icono.png"
+  adaptive_icon_foreground_inset: 16

@@ -4,6 +4,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'mi_data_service.dart';
 
 // ─── COLORES ─────────────────────────────────────────────────────────────────
 const kGold = Color(0xFFB8860B);
@@ -16,7 +17,7 @@ const kDark = Color(0xFF1a1a1a);
 Future<bool> isConnected() async {
   try {
     final r = await Connectivity().checkConnectivity();
-    if (r == ConnectivityResult.none) return false;
+if (r.contains(ConnectivityResult.none)) return false;
     return await InternetConnection().hasInternetAccess;
   } catch (_) {
     return false;
@@ -29,6 +30,35 @@ class MenuItem {
   final String? url;
   final List<MenuItem> children;
   MenuItem({required this.label, this.url, this.children = const []});
+}
+
+MenuItem menuItemDesdeWordPress(Map<String, dynamic> datos) {
+  final List<MenuItem> submenus = [];
+  final hijos = datos['hijos'];
+
+  if (hijos is List) {
+    for (final hijo in hijos) {
+      if (hijo is Map) {
+        submenus.add(
+          menuItemDesdeWordPress(
+            Map<String, dynamic>.from(hijo),
+          ),
+        );
+      }
+    }
+  }
+
+  final titulo = datos['titulo']?.toString() ?? '';
+  final enlace = datos['url']?.toString().trim() ?? '';
+
+  return MenuItem(
+    label: titulo,
+    url: enlace.startsWith('https://') ||
+            enlace.startsWith('http://')
+        ? enlace
+        : null,
+    children: submenus,
+  );
 }
 
 final menuItems = [
@@ -96,8 +126,8 @@ final menuItems = [
     ],
   ),
   MenuItem(
-    label: 'PLAN ANUAL DE CAPACITACIÓN 2026',
-    url: 'https://fedenador.org.ec/calendario-2026/',
+    label: 'PLAN ANUAL DE CAPACITACIÓN 2027',
+    url: 'https://fedenador.org.ec/calendario-2027/',
   ),
 ];
 
@@ -146,8 +176,6 @@ class _SplashScreenState extends State<SplashScreen>
   late final AnimationController _logoCtrl = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 600));
 
-  late final Animation<double> _iconScale = Tween(begin: 0.0, end: 1.0)
-      .animate(CurvedAnimation(parent: _iconCtrl, curve: Curves.elasticOut));
   late final Animation<double> _logoOpacity = Tween(begin: 0.0, end: 1.0)
       .animate(CurvedAnimation(parent: _logoCtrl, curve: Curves.easeIn));
   late final Animation<Offset> _logoSlide =
@@ -195,39 +223,7 @@ class _SplashScreenState extends State<SplashScreen>
         ),
         child: Center(
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            // ── Ícono circular (aparece primero) ──
-            ScaleTransition(
-              scale: _iconScale,
-              child: Container(
-                width: 110,
-                height: 110,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: kGold,
-                  boxShadow: [
-                    BoxShadow(
-                      color: kGold.withOpacity(0.5),
-                      blurRadius: 24,
-                      spreadRadius: 4,
-                    ),
-                  ],
-                ),
-                child: ClipOval(
-                  child: Image.asset(
-                    'assets/icono.png',
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const Icon(
-                      Icons.shield,
-                      size: 60,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 32),
-
+          
             // ── Logo + texto (aparece después) ──
             FadeTransition(
               opacity: _logoOpacity,
@@ -248,16 +244,16 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'FEDERACIÓN DEPORTIVA NACIONAL DEL ECUADOR',
-                    style: TextStyle(
-                      fontSize: 9,
-                      color: kGoldDark,
-                      letterSpacing: 1.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
+const Text(
+  'Formación que inspira, deporte que transforma.',
+  textAlign: TextAlign.center,
+  style: TextStyle(
+    fontSize: 11,
+    color: Color(0xFF0A1D3D),
+    letterSpacing: 0,
+    fontWeight: FontWeight.w600,
+  ),
+),
                 ]),
               ),
             ),
@@ -276,6 +272,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
+  List<MenuItem> _menuItemsVisibles = menuItems;
   // Mapa de qué ítems están expandidos
   final Map<String, bool> _expanded = {};
   final Map<String, AnimationController> _controllers = {};
@@ -288,9 +285,61 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   late final AnimationController _b3 = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 400));
 
+Future<void> _cargarMenusDesdeWordPress() async {
+  try {
+    final datos = await MiDataService.obtenerMiData();
+
+    final censoDatos = datos['censo'];
+    final idemDatos = datos['idem'];
+
+    if (censoDatos is! Map || idemDatos is! Map) {
+      debugPrint('MI DATA: información incompleta.');
+      return;
+    }
+
+    final censo = menuItemDesdeWordPress(
+      Map<String, dynamic>.from(censoDatos),
+    );
+
+    final idem = menuItemDesdeWordPress(
+      Map<String, dynamic>.from(idemDatos),
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      _menuItemsVisibles = menuItems.map((item) {
+        if (item.label.trim().toUpperCase() != 'MI DATA') {
+          return item;
+        }
+
+        final nuevasSecciones = item.children.map((seccion) {
+          final nombre = seccion.label.trim().toUpperCase();
+
+          if (nombre == 'CENSO') return censo;
+          if (nombre == 'IDEM') return idem;
+
+          return seccion;
+        }).toList();
+
+        return MenuItem(
+          label: item.label,
+          url: item.url,
+          children: nuevasSecciones,
+        );
+      }).toList();
+    });
+
+    debugPrint('MI DATA: menús actualizados desde WordPress.');
+  } catch (error) {
+    debugPrint('MI DATA: se conservan los menús locales: $error');
+  }
+}
+
   @override
   void initState() {
     super.initState();
+_cargarMenusDesdeWordPress();
     Future.delayed(const Duration(milliseconds: 80), _b1.forward);
     Future.delayed(const Duration(milliseconds: 180), _b2.forward);
     Future.delayed(const Duration(milliseconds: 280), _b3.forward);
@@ -495,7 +544,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     style: TextStyle(
                       fontSize: fontSize,
                       fontWeight: FontWeight.bold,
-                      color: depth == 0 ? kDark : const Color(0xFF444444),
+                     
+color: depth == 0
+    ? const Color(0xFF0A1D3D)
+    : const Color(0xFF444444),
                       letterSpacing: 0.3,
                     )),
               ),
@@ -598,7 +650,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.bold,
-                            color: kDark,
+                            color: Color(0xFF0A1D3D),
                             letterSpacing: 0.5,
                           )),
                       const SizedBox(width: 10),
@@ -609,11 +661,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   const SizedBox(height: 8),
 
                   const Text(
-                    'CAPACITAMOS  •  FORMAMOS  •  TRANSFORMAMOS',
+                    'Formación que inspira, deporte que transforma.',
                     style: TextStyle(
-                      fontSize: 9.5,
-                      color: Color(0xFF777777),
-                      letterSpacing: 0.8,
+                      fontSize: 11,
+                      color: Color(0xFF0A1D3D),
+                      letterSpacing: 0,
                     ),
                   ),
 
@@ -645,7 +697,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(22, 24, 22, 16),
-              child: _buildMenuItems(menuItems, 0, _b1),
+              child: _buildMenuItems(_menuItemsVisibles, 0, _b1),
             ),
           ),
 
