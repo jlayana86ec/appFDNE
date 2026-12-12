@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -17,7 +17,7 @@ const kDark = Color(0xFF1a1a1a);
 Future<bool> isConnected() async {
   try {
     final r = await Connectivity().checkConnectivity();
-if (r.contains(ConnectivityResult.none)) return false;
+    if (r.contains(ConnectivityResult.none)) return false;
     return await InternetConnection().hasInternetAccess;
   } catch (_) {
     return false;
@@ -53,8 +53,7 @@ MenuItem menuItemDesdeWordPress(Map<String, dynamic> datos) {
 
   return MenuItem(
     label: titulo,
-    url: enlace.startsWith('https://') ||
-            enlace.startsWith('http://')
+    url: enlace.startsWith('https://') || enlace.startsWith('http://')
         ? enlace
         : null,
     children: submenus,
@@ -223,7 +222,6 @@ class _SplashScreenState extends State<SplashScreen>
         ),
         child: Center(
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          
             // ── Logo + texto (aparece después) ──
             FadeTransition(
               opacity: _logoOpacity,
@@ -244,16 +242,16 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   ),
                   const SizedBox(height: 8),
-const Text(
-  'Formación que inspira, deporte que transforma.',
-  textAlign: TextAlign.center,
-  style: TextStyle(
-    fontSize: 11,
-    color: Color(0xFF0A1D3D),
-    letterSpacing: 0,
-    fontWeight: FontWeight.w600,
-  ),
-),
+                  const Text(
+                    'Formación que inspira, deporte que transforma.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Color(0xFF0A1D3D),
+                      letterSpacing: 0,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ]),
               ),
             ),
@@ -285,61 +283,61 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   late final AnimationController _b3 = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 400));
 
-Future<void> _cargarMenusDesdeWordPress() async {
-  try {
-    final datos = await MiDataService.obtenerMiData();
+  Future<void> _cargarMenusDesdeWordPress() async {
+    try {
+      final datos = await MiDataService.obtenerMiData();
 
-    final censoDatos = datos['censo'];
-    final idemDatos = datos['idem'];
+      final censoDatos = datos['censo'];
+      final idemDatos = datos['idem'];
 
-    if (censoDatos is! Map || idemDatos is! Map) {
-      debugPrint('MI DATA: información incompleta.');
-      return;
-    }
+      if (censoDatos is! Map || idemDatos is! Map) {
+        debugPrint('MI DATA: información incompleta.');
+        return;
+      }
 
-    final censo = menuItemDesdeWordPress(
-      Map<String, dynamic>.from(censoDatos),
-    );
+      final censo = menuItemDesdeWordPress(
+        Map<String, dynamic>.from(censoDatos),
+      );
 
-    final idem = menuItemDesdeWordPress(
-      Map<String, dynamic>.from(idemDatos),
-    );
+      final idem = menuItemDesdeWordPress(
+        Map<String, dynamic>.from(idemDatos),
+      );
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    setState(() {
-      _menuItemsVisibles = menuItems.map((item) {
-        if (item.label.trim().toUpperCase() != 'MI DATA') {
-          return item;
-        }
+      setState(() {
+        _menuItemsVisibles = menuItems.map((item) {
+          if (item.label.trim().toUpperCase() != 'MI DATA') {
+            return item;
+          }
 
-        final nuevasSecciones = item.children.map((seccion) {
-          final nombre = seccion.label.trim().toUpperCase();
+          final nuevasSecciones = item.children.map((seccion) {
+            final nombre = seccion.label.trim().toUpperCase();
 
-          if (nombre == 'CENSO') return censo;
-          if (nombre == 'IDEM') return idem;
+            if (nombre == 'CENSO') return censo;
+            if (nombre == 'IDEM') return idem;
 
-          return seccion;
+            return seccion;
+          }).toList();
+
+          return MenuItem(
+            label: item.label,
+            url: item.url,
+            children: nuevasSecciones,
+          );
         }).toList();
+      });
 
-        return MenuItem(
-          label: item.label,
-          url: item.url,
-          children: nuevasSecciones,
-        );
-      }).toList();
-    });
-
-    debugPrint('MI DATA: menús actualizados desde WordPress.');
-  } catch (error) {
-    debugPrint('MI DATA: se conservan los menús locales: $error');
+      debugPrint('MI DATA: menús actualizados desde WordPress.');
+    } catch (error) {
+      debugPrint('MI DATA: se conservan los menús locales: $error');
+    }
   }
-}
 
   @override
   void initState() {
     super.initState();
-_cargarMenusDesdeWordPress();
+    _cargarMenusDesdeWordPress();
     Future.delayed(const Duration(milliseconds: 80), _b1.forward);
     Future.delayed(const Duration(milliseconds: 180), _b2.forward);
     Future.delayed(const Duration(milliseconds: 280), _b3.forward);
@@ -507,7 +505,7 @@ _cargarMenusDesdeWordPress();
       color: bgColor,
       borderRadius: BorderRadius.circular(radius),
       elevation: elevation,
-      shadowColor: kGold.withOpacity(0.3),
+      shadowColor: kGold.withValues(alpha: 0.3),
       child: InkWell(
         onTap: () {
           if (hasChildren) {
@@ -517,7 +515,7 @@ _cargarMenusDesdeWordPress();
           }
         },
         borderRadius: BorderRadius.circular(radius),
-        splashColor: kGoldLight.withOpacity(0.2),
+        splashColor: kGoldLight.withValues(alpha: 0.2),
         child: SizedBox(
           height: height,
           child: Padding(
@@ -534,7 +532,7 @@ _cargarMenusDesdeWordPress();
                   height: 6,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: kGold.withOpacity(0.7),
+                    color: kGold.withValues(alpha: 0.7),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -544,10 +542,9 @@ _cargarMenusDesdeWordPress();
                     style: TextStyle(
                       fontSize: fontSize,
                       fontWeight: FontWeight.bold,
-                     
-color: depth == 0
-    ? const Color(0xFF0A1D3D)
-    : const Color(0xFF444444),
+                      color: depth == 0
+                          ? const Color(0xFF0A1D3D)
+                          : const Color(0xFF444444),
                       letterSpacing: 0.3,
                     )),
               ),
@@ -579,7 +576,7 @@ color: depth == 0
 
     return PopScope(
       canPop: false,
-      onPopInvoked: (didPop) async {
+      onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
         // Cerrar submenús abiertos primero
         final anyOpen = _expanded.values.any((v) => v);
@@ -708,7 +705,7 @@ color: depth == 0
               color: kGold,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
+                  color: Colors.black.withValues(alpha: 0.2),
                   blurRadius: 8,
                   offset: const Offset(0, -2),
                 ),
@@ -842,7 +839,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      onPopInvoked: (didPop) async {
+      onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
         if (await _back() && context.mounted) Navigator.pop(context);
       },
@@ -914,12 +911,19 @@ class _WebViewScreenState extends State<WebViewScreen> {
             const SizedBox(height: 32),
             ElevatedButton(
               onPressed: () async {
-                if (await isConnected()) {
+                final conectado = await isConnected();
+
+                if (!mounted) return;
+
+                if (conectado) {
                   setState(() => _error = false);
                   _ctrl.reload();
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Aún sin conexión.')));
+                    const SnackBar(
+                      content: Text('Aún sin conexión.'),
+                    ),
+                  );
                 }
               },
               style: ElevatedButton.styleFrom(
